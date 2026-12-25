@@ -142,12 +142,12 @@ def _load_data_url(url_spec: ParseResult, media_io: MediaIO[_M]) -> _M:
     if len(parts) != 2 or not parts[1]:
         raise ValueError(f'Invalid data URL: data:{url_spec_path}')
     data_spec, data = parts
-    media_parts = data_spec.split(';', 1)
-    if len(media_parts) != 2:
+    # the media type may carry parameters, so the encoding is the last segment
+    media_type, sep, data_type = data_spec.rpartition(';')
+    if not sep:
         raise ValueError(f'Invalid data URL: data:{url_spec_path}')
-    media_type, data_type = media_parts
     # media_type starts with a leading "/" (e.g., "/video/jpeg")
-    media_type = media_type.lstrip('/')
+    media_type = media_type.split(';', 1)[0].lstrip('/')
 
     if data_type != 'base64':
         msg = 'Only base64 data URLs are supported for now.'

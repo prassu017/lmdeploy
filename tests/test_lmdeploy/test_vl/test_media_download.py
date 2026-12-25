@@ -192,3 +192,15 @@ def test_invalid_budget_does_not_start_download(transport, budget):
     with pytest.raises(ValueError, match='max_download_bytes'):
         load(Mock(), max_download_bytes=budget)
     assert not transport.requests
+
+
+@pytest.mark.parametrize('spec', ['image/png', 'image/png;charset=utf-8', 'image/png;name=a.png;charset=utf-8'])
+def test_data_url_accepts_media_type_parameters(spec):
+    media_io = Mock()
+    connection.load_from_url(f'data:{spec};base64,AAAA', media_io)
+    media_io.load_base64.assert_called_once_with('image/png', 'AAAA')
+
+
+def test_data_url_rejects_parameters_without_base64():
+    with pytest.raises(NotImplementedError, match='Only base64'):
+        connection.load_from_url('data:image/png;charset=utf-8,AAAA', Mock())
